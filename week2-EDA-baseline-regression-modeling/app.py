@@ -110,8 +110,11 @@ def build_model_frame(_df: pd.DataFrame, _cache_key: str) -> pd.DataFrame:
 @st.cache_resource(show_spinner="Training all 4 baseline models...")
 def train_models(_df_model: pd.DataFrame, _cache_key: str):
     target = "Usage_kWh"
-    X = _df_model.drop(columns=[target])
-    y = _df_model[target]
+
+    # Sample down to 10 000 rows to stay within Streamlit Cloud free-tier RAM (~1 GB)
+    df_sample = _df_model.sample(n=min(10_000, len(_df_model)), random_state=RANDOM_STATE)
+    X = df_sample.drop(columns=[target])
+    y = df_sample[target]
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.20, random_state=RANDOM_STATE
@@ -120,14 +123,18 @@ def train_models(_df_model: pd.DataFrame, _cache_key: str):
     models = {
         "Linear Regression": LinearRegression(),
         "Ridge Regression": Ridge(alpha=1.0, random_state=RANDOM_STATE),
-        "Decision Tree": DecisionTreeRegressor(random_state=RANDOM_STATE),
+        "Decision Tree": DecisionTreeRegressor(max_depth=10, random_state=RANDOM_STATE),
         "Random Forest": RandomForestRegressor(
-            n_estimators=50, random_state=RANDOM_STATE, n_jobs=1
+            n_estimators=50, max_depth=10, random_state=RANDOM_STATE, n_jobs=1
         ),
     }
 
     results, predictions, cv_fold_scores = {}, {}, {}
-    kfold = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    # Use 3-fold CV on a small subsample to avoid OOM on free tier
+    cv_sample_size = min(5_000, len(X))
+    idx = np.random.default_rng(RANDOM_STATE).choice(len(X), cv_sample_size, replace=False)
+    X_cv, y_cv = X.iloc[idx], y.iloc[idx]
+    kfold = KFold(n_splits=3, shuffle=True, random_state=RANDOM_STATE)
 
     for name, model in models.items():
         model.fit(X_train, y_train)
@@ -139,7 +146,7 @@ def train_models(_df_model: pd.DataFrame, _cache_key: str):
         r2 = r2_score(y_test, y_pred)
         train_rmse = np.sqrt(mean_squared_error(y_train, model.predict(X_train)))
 
-        neg_mse = cross_val_score(model, X, y, cv=kfold, scoring="neg_mean_squared_error", n_jobs=1)
+        neg_mse = cross_val_score(model, X_cv, y_cv, cv=kfold, scoring="neg_mean_squared_error", n_jobs=1)
         cv_rmse = np.sqrt(-neg_mse)
 
         results[name] = {
@@ -332,7 +339,7 @@ elif page == "Exploratory Data Analysis":
 
 elif page == "Model Training & Evaluation":
     st.title("🤖 Model Training & Evaluation")
-    st.caption("Linear Regression, Ridge Regression, Decision Tree, Random Forest — 80/20 split + 5-fold CV")
+    st.caption("Linear Regression, Ridge Regression, Decision Tree, Random Forest — 80/20 split + 3-fold CV (10k sample)")
 
     df_model = build_model_frame(df, data_key)
     models, results_df, predictions, X_train, X_test, y_train, y_test, feature_names, cv_fold_scores = (
@@ -553,7 +560,8 @@ elif page == "Model Training & Evaluation":
     # ── Chart E: Per-Fold CV RMSE Line Chart ─────────────────────────────────
     st.markdown("#### Chart E — Per-Fold CV RMSE (fold-by-fold trend)")
 
-    fold_labels = [f"Fold {i+1}" for i in range(5)]
+    n_folds = len(next(iter(cv_fold_scores.values()), [1, 2, 3]))
+    fold_labels = [f"Fold {i+1}" for i in range(n_folds)]
 
     fig_fold = go.Figure()
     fold_line_colors = ["#3498db", "#9b59b6", "#e74c3c", "#2ecc71"]
