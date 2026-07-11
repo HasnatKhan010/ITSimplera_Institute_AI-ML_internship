@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 .venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+=======
+-e ".venv/\n__pycache__/\n*.pyc\n.ipynb_checkpoints/" 
+>>>>>>> 8338ee77f2fa19219a21f40acdb17f7d409f5b41
