@@ -223,8 +223,8 @@ This project is the Week 2 submission of an AI/ML internship program at **ITSimp
 
 ## Links
 
-- GitHub: https://lnkd.in/d-2pAa76
-- Live Dashboard: [Streamlit App Link]
+- GitHub: https://github.com/HasnatKhan010/ITSimplera_Institute_AI-ML_internship/tree/main/week2-EDA-baseline-regression-modeling
+- Live Dashboard: https://hasnat-steel-energy-app.streamlit.app/
 - Dataset: https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption
 
 ---
