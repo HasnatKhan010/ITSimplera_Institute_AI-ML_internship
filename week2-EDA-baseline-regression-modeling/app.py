@@ -122,7 +122,7 @@ def train_models(_df_model: pd.DataFrame, _cache_key: str):
         "Ridge Regression": Ridge(alpha=1.0, random_state=RANDOM_STATE),
         "Decision Tree": DecisionTreeRegressor(random_state=RANDOM_STATE),
         "Random Forest": RandomForestRegressor(
-            n_estimators=200, random_state=RANDOM_STATE, n_jobs=-1
+            n_estimators=50, random_state=RANDOM_STATE, n_jobs=1
         ),
     }
 
@@ -130,9 +130,6 @@ def train_models(_df_model: pd.DataFrame, _cache_key: str):
     kfold = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
 
     for name, model in models.items():
-        # NOTE: Some environments can have issues with joblib/multiprocessing used by n_jobs=-1.
-        # If model training fails or hangs, especially with RandomForest or cross_val_score,
-        # try setting n_jobs=1 in the model definition and cross_val_score call below.
         model.fit(X_train, y_train)
         y_pred = model.predict(X_test)
         predictions[name] = y_pred
@@ -142,7 +139,7 @@ def train_models(_df_model: pd.DataFrame, _cache_key: str):
         r2 = r2_score(y_test, y_pred)
         train_rmse = np.sqrt(mean_squared_error(y_train, model.predict(X_train)))
 
-        neg_mse = cross_val_score(model, X, y, cv=kfold, scoring="neg_mean_squared_error", n_jobs=-1)
+        neg_mse = cross_val_score(model, X, y, cv=kfold, scoring="neg_mean_squared_error", n_jobs=1)
         cv_rmse = np.sqrt(-neg_mse)
 
         results[name] = {
