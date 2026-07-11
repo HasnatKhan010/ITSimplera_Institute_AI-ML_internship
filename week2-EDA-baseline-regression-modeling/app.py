@@ -166,26 +166,12 @@ def train_models(_df_model: pd.DataFrame, _cache_key: str):
 st.sidebar.title("⚡ Steel Energy App")
 st.sidebar.caption("Steel Industry Energy Consumption — EDA & Baseline Modeling")
 
-data_source = st.sidebar.radio(
-    "Data source", ["Use bundled dataset (data/Steel_industry_data.csv)", "Upload a CSV"]
-)
+if not DATA_PATH.exists():
+    st.error(f"Could not find `{DATA_PATH}`. Please ensure the dataset is present.")
+    st.stop()
 
-if data_source == "Upload a CSV":
-    uploaded = st.sidebar.file_uploader("Upload a CSV matching the UCI schema", type="csv")
-    if uploaded is None:
-        st.sidebar.info("Upload a file to continue, or switch to the bundled dataset.")
-        st.stop()
-    df_raw = load_raw(uploaded)
-    data_key = uploaded.name
-else:
-    if not DATA_PATH.exists():
-        st.error(
-            f"Could not find `{DATA_PATH}`. Run `python data/download_data.py` first, "
-            "or switch to 'Upload a CSV' in the sidebar."
-        )
-        st.stop()
-    df_raw = load_raw(DATA_PATH)
-    data_key = str(DATA_PATH)
+df_raw = load_raw(DATA_PATH)
+data_key = str(DATA_PATH)
 
 page = st.sidebar.radio(
     "Navigate",
