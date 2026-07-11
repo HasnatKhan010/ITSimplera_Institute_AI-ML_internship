@@ -26,7 +26,7 @@ from sklearn.tree import DecisionTreeRegressor
 warnings.filterwarnings("ignore")
 
 RANDOM_STATE = 42
-DATA_PATH = Path("data/Steel_industry_data.csv")
+DATA_PATH = Path(__file__).parent / "data" / "Steel_industry_data.csv"
 PLOTLY_TEMPLATE = "plotly_white"
 px.defaults.template = PLOTLY_TEMPLATE
 
