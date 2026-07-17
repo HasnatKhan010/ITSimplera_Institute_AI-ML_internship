@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Predict // Foundry Load{% endblock %}
+{% block content %}
+<div class="shell">
+  <section class="section">
+    <div class="eyebrow">Real-time inference</div>
+    <h1>Predict Energy Draw</h1>
+    <p class="lede">Enter a reading and the deployed {{ stats.model_name }}
+    pipeline (scaler + model, trained on all {{ stats.n_features }} Week 2
+    features) returns an instant kWh estimate.</p>
+  </section>
+
+  <section class="section grid-2" style="align-items:start;">
+    <div class="panel rivets">
+      <div class="panel-head"><h3>Sensor Reading</h3><span class="panel-tag">Form &rarr; POST /predict</span></div>
+      <form id="predict-form" method="post" action="/predict">
+        <div class="grid-2">
+          <div class="field">
+            <label for="hour">Hour of day</label>
+            <input type="number" id="hour" name="hour" min="0" max="23" value="{{ defaults.hour }}" required>
+          </div>
+          <div class="field">
+            <label for="month">Month</label>
+            <input type="number" id="month" name="month" min="1" max="12" value="{{ defaults.month }}" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="day_of_week">Day of week</label>
+          <select id="day_of_week" name="day_of_week">
+            {% for d in day_names %}
+            <option value="{{ d }}" {% if defaults.day_of_week == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Load type</label>
+          <div class="pill-group">
+            {% for lt in load_types %}
+            <input type="radio" id="lt-{{ lt }}" name="load_type" value="{{ lt }}"
+                   {% if defaults.load_type == lt %}checked{% endif %}>
+            <label for="lt-{{ lt }}">{{ lt.replace('_', ' ') }}</label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="small-caps" style="margin-bottom:14px;">Electrical telemetry</div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="lagging_reactive_power">Lagging reactive power (kVarh)</label>
+            <input type="number" step="0.01" id="lagging_reactive_power" name="lagging_reactive_power"
+                   value="{{ defaults.lagging_reactive_power }}" required>
+          </div>
+          <div class="field">
+            <label for="leading_reactive_power">Leading reactive power (kVarh)</label>
+            <input type="number" step="0.01" id="leading_reactive_power" name="leading_reactive_power"
+                   value="{{ defaults.leading_reactive_power }}" required>
+          </div>
+          <div class="field">
+            <label for="co2">CO&sup2; (tCO&sup2;)</label>
+            <input type="number" step="0.001" id="co2" name="co2" value="{{ defaults.co2 }}" required>
+          </div>
+          <div class="field">
+            <label for="lagging_power_factor">Lagging power factor (%)</label>
+            <input type="number" step="0.01" id="lagging_power_factor" name="lagging_power_factor"
+                   value="{{ defaults.lagging_power_factor }}" required>
+          </div>
+          <div class="field">
+            <label for="leading_power_factor">Leading power factor (%)</label>
+            <input type="number" step="0.01" id="leading_power_factor" name="leading_power_factor"
+                   value="{{ defaults.leading_power_factor }}" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:8px;">
+          Run prediction &rarr;
+        </button>
+      </form>
+    </div>
+
+    <div class="panel rivets" style="text-align:center;">
+      <div class="panel-head"><h3>Output Gauge</h3><span class="panel-tag" id="gauge-status">{% if result %}READY{% else %}IDLE{% endif %}</span></div>
+      <svg viewBox="0 0 240 200" width="100%" height="auto" id="gauge-svg">
+        <defs>
+          <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4fa3c7"/>
+            <stop offset="55%" stop-color="#f4c430"/>
+            <stop offset="100%" stop-color="#ff7a33"/>
+          </linearGradient>
+        </defs>
+        <path d="M 30 160 A 90 90 0 1 1 210 160" fill="none" stroke="#232b33" stroke-width="14" stroke-linecap="round"/>
+        <path id="gauge-fill" d="M 30 160 A 90 90 0 1 1 210 160" fill="none" stroke="url(#arcGrad)" stroke-width="14"
+              stroke-linecap="round" stroke-dasharray="330" stroke-dashoffset="330"/>
+        <g id="needle-group" transform="rotate({{ (result.gauge_pct * 180 - 90) if result else -90 }} 120 160)" style="transition: transform 0.9s cubic-bezier(.2,1.4,.4,1);">
+          <line x1="120" y1="160" x2="120" y2="82" stroke="#ff7a33" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="120" cy="160" r="7" fill="#ffb347"/>
+        </g>
+        <text x="120" y="128" text-anchor="middle" class="dial-value" id="gauge-value">{{ result.prediction if result else '--' }}</text>
+        <text x="120" y="150" text-anchor="middle" class="dial-label">PREDICTED kWh</text>
+      </svg>
+      <p id="gauge-caption" style="margin-top:10px;">
+        {% if result %}
+          <span class="badge"><span class="dot"></span>{{ result.load_type }} &middot; scale 0&ndash;{{ result.gauge_max }} kWh</span>
+        {% else %}
+          Submit a reading to see the needle move.
+        {% endif %}
+      </p>
+
+      {% if result %}
+      <div class="result-flash" style="margin-top:18px; text-align:left;">
+        <div class="small-caps">Model output</div>
+        <p style="color:var(--ink); font-family: var(--font-mono); font-size: 1rem;">
+          Estimated draw: <b style="color:var(--ember-2);">{{ result.prediction }} kWh</b><br>
+          Feature encoding matches the {{ stats.n_features }}-column pipeline the notebook saved.
+        </p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const form = document.getElementById('predict-form');
+  const gaugeGroup = document.getElementById('needle-group');
+  const gaugeFill = document.getElementById('gauge-fill');
+  const gaugeValue = document.getElementById('gauge-value');
+  const gaugeStatus = document.getElementById('gauge-status');
+  const gaugeCaption = document.getElementById('gauge-caption');
+
+  function setGauge(pct, prediction, gaugeMax, loadType) {
+    const angle = pct * 180 - 90;
+    gaugeGroup.setAttribute('transform', `rotate(${angle} 120 160)`);
+    const offset = 330 - (pct * 330);
+    gaugeFill.style.transition = 'stroke-dashoffset 0.9s cubic-bezier(.2,1.4,.4,1)';
+    gaugeFill.setAttribute('stroke-dashoffset', offset);
+    gaugeValue.textContent = prediction.toFixed(2);
+    gaugeStatus.textContent = 'READY';
+    gaugeCaption.innerHTML = `<span class="badge"><span class="dot"></span>${loadType} &middot; scale 0&ndash;${gaugeMax} kWh</span>`;
+  }
+
+  if (form) {
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      gaugeStatus.textContent = 'COMPUTING...';
+      const fd = new FormData(form);
+      try {
+        const resp = await fetch('/api/predict', { method: 'POST', body: fd });
+        if (!resp.ok) throw new Error('bad response');
+        const data = await resp.json();
+        const loadTypeInput = form.querySelector('input[name="load_type"]:checked');
+        const loadType = loadTypeInput ? loadTypeInput.value.replace('_', ' ') : '';
+        setGauge(data.gauge_pct, data.prediction, data.gauge_max, loadType);
+      } catch (err) {
+        // graceful fallback: real full-page POST if fetch/JS path fails
+        form.submit();
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

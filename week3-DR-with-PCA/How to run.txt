@@ -1,0 +1,61 @@
+========================================================================
+             PROJECT RUN GUIDE (WINDOWS SETUP FROM SCRATCH)
+========================================================================
+
+STEP 1: ENABLE WINDOWS LONG PATH SUPPORT (MANDATORY)
+------------------------------------------------------------------------
+Because Jupyter installation folders have long file names, you must lift
+the Windows 260-character limit first to avoid "OSError: [Errno 2]".
+
+1. Click the Windows Start menu, type 'powershell'.
+2. Right-click 'Windows PowerShell' and select 'Run as administrator'.
+3. Paste the following command and press Enter:
+
+New-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+
+4. Close PowerShell.
+
+
+STEP 2: SETUP VIRTUAL ENVIRONMENT & INSTALL DEPENDENCIES
+------------------------------------------------------------------------
+Open a normal Command Prompt (cmd) or terminal and run these commands 
+line-by-line:
+
+1. Navigate to your project folder:
+   cd /d D:\steel_project_final
+
+2. Create a clean virtual environment:
+   python -m venv venv
+
+3. Activate the environment:
+   venv\Scripts\activate
+
+4. Install all project requirements:
+   pip install -r requirements.txt
+
+
+STEP 3: RUN THE APPLICATION
+------------------------------------------------------------------------
+1. Start the FastAPI development backend server:
+   uvicorn main:app --reload
+
+   (Note: If port 8000 is busy, use: uvicorn main:app --reload --port 8001)
+
+
+STEP 4: ACCESS THE SITE (HARD REFRESH REQUIREMENT)
+------------------------------------------------------------------------
+1. Open your browser and navigate to:
+   http://127.0.0.1:8000
+
+2. CRITICAL STEP: Browsers often cache older, failed connection pages. 
+   If you see an "Unable to connect" or blank screen, press:
+   
+   [ Ctrl + F5 ] (or Ctrl + Shift + R) 
+
+   This forces a complete hard refresh to bypass cache and load the active site.
+
+3. Available working dashboards:
+   - Home Page: http://127.0.0
+   - Interactive Charts: http://127.0.0dashboard
+   - ML Predictions: http://127.0.0predict
+========================================================================

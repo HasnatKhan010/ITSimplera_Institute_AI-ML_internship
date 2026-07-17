@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Live model &middot; {{ stats.model_name }}</div>
+      <h1>Read the plant's<br>power draw before<br>it happens.</h1>
+      <p class="lede">
+        35,040 fifteen-minute readings from a real steel plant, distilled into
+        one Random Forest that predicts energy draw (kWh) from load type,
+        time of day, and electrical telemetry &mdash; with a PCA study on the
+        side proving which of the 20 input signals actually earn their keep.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/predict">Run a prediction &rarr;</a>
+        <a class="btn" href="/dashboard">Open the dashboard</a>
+      </div>
+      <div class="tag-row">
+        <span class="tag">R&sup2; {{ stats.r2 }}</span>
+        <span class="tag">RMSE {{ stats.rmse }} kWh</span>
+        <span class="tag">{{ stats.n_features }} input features</span>
+        <span class="tag">{{ stats.n95 }} PCA components / 95% variance</span>
+      </div>
+    </div>
+    <div class="panel rivets dial-wrap" style="padding: 30px;">
+      <svg viewBox="0 0 240 200" width="100%" height="auto">
+        <defs>
+          <linearGradient id="arcGradHome" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4fa3c7"/>
+            <stop offset="55%" stop-color="#f4c430"/>
+            <stop offset="100%" stop-color="#ff7a33"/>
+          </linearGradient>
+        </defs>
+        <path d="M 30 160 A 90 90 0 1 1 210 160" fill="none" stroke="#232b33" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 30 160 A 90 90 0 1 1 210 160" fill="none" stroke="url(#arcGradHome)" stroke-width="14" stroke-linecap="round"
+              stroke-dasharray="330" stroke-dashoffset="60" opacity="0.9"/>
+        <text x="120" y="128" text-anchor="middle" class="dial-value">{{ stats.rows }}</text>
+        <text x="120" y="150" text-anchor="middle" class="dial-label">READINGS ANALYZED</text>
+      </svg>
+      <div style="text-align:center; margin-top: 4px;">
+        <span class="badge"><span class="dot"></span>MODEL ONLINE</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <b>MAE {{ stats.mae }} kWh</b> &nbsp;&middot;&nbsp; trained on 80/20 split, random_state=42 &nbsp;&middot;&nbsp;
+      <b>4 regressors benchmarked</b>: Linear, Ridge (L2), Lasso (L1), Random Forest &nbsp;&middot;&nbsp;
+      PCA reduces {{ stats.n_features }} features to <b>{{ stats.n95 }}</b> at 95% variance &nbsp;&middot;&nbsp;
+      dataset: UCI Steel Industry Energy Consumption, DAEWOO Steel Co., Gwangyang, South Korea &nbsp;&middot;&nbsp;
+      <b>MAE {{ stats.mae }} kWh</b> &nbsp;&middot;&nbsp; trained on 80/20 split, random_state=42 &nbsp;&middot;&nbsp;
+      <b>4 regressors benchmarked</b>: Linear, Ridge (L2), Lasso (L1), Random Forest &nbsp;&middot;&nbsp;
+      PCA reduces {{ stats.n_features }} features to <b>{{ stats.n95 }}</b> at 95% variance &nbsp;&middot;&nbsp;
+    </div>
+  </div>
+
+  <section class="section grid-3">
+    <div class="panel rivets">
+      <h3>01 &middot; Understand the load</h3>
+      <p>Six charts break down usage by hour, load type, weekday,
+      month, and CO&sup2; output &mdash; the same story Week 2's EDA told.</p>
+      <a class="btn" href="/dashboard">View charts</a>
+    </div>
+    <div class="panel rivets">
+      <h3>02 &middot; Trust the model</h3>
+      <p>Four regressors were cross-validated the same way Week 2 did it.
+      Random Forest won by a wide margin &mdash; see exactly how wide.</p>
+      <a class="btn" href="/dashboard#models">Compare models</a>
+    </div>
+    <div class="panel rivets">
+      <h3>03 &middot; Predict live</h3>
+      <p>Fill in a reading &mdash; hour, load type, power factors &mdash; and
+      get an instant kWh estimate with a live gauge readout.</p>
+      <a class="btn" href="/predict">Try it</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

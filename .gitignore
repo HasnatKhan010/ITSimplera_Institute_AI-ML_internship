@@ -1,8 +1,26 @@
-<<<<<<< HEAD
+# Virtual Environment
+venv/
 .venv/
+ENV/
+env/
+
+# Python caching
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
-=======
--e ".venv/\n__pycache__/\n*.pyc\n.ipynb_checkpoints/" 
->>>>>>> 8338ee77f2fa19219a21f40acdb17f7d409f5b41
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Foundry Load // Energy Consumption Console{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="hazard-bar"></div>
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="/">
+      <svg class="mark" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="32" height="32" rx="4" stroke="#ff7a33" stroke-width="1.5"/>
+        <path d="M8 24 L14 12 L18 18 L22 9 L27 24" stroke="#4fa3c7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="14" cy="12" r="1.6" fill="#ffb347"/>
+        <circle cx="22" cy="9" r="1.6" fill="#ffb347"/>
+      </svg>
+      <span>Foundry Load<small>ENERGY CONSUMPTION CONSOLE</small></span>
+    </a>
+    <div class="navlinks">
+      <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Home</a>
+      <a href="/dashboard" class="{% if request.url.path == '/dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="/predict" class="{% if request.url.path == '/predict' %}active{% endif %}">Predict</a>
+    </div>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer class="site-footer">
+  <span>STEEL INDUSTRY ENERGY CONSUMPTION &mdash; UCI DATASET &middot; MODEL: {{ stats.model_name if stats else '' }}</span>
+  <span>WEEK 3 &middot; PCA + FASTAPI DEPLOYMENT</span>
+</footer>
+</body>
+</html>

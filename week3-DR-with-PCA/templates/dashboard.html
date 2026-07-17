@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard // Foundry Load{% endblock %}
+{% block content %}
+<div class="shell">
+  <section class="section">
+    <div class="eyebrow">Control room</div>
+    <h1>Plant Diagnostics</h1>
+    <p class="lede">Every chart below is rendered server-side and dropped in
+    as a plain image &mdash; no extra JS charting library to install, just
+    matplotlib doing the work.</p>
+
+    <div class="grid-4" style="margin-top: 28px;">
+      <div class="stat-card"><div class="num">{{ stats.rows }}</div><div class="label">15-min readings</div></div>
+      <div class="stat-card"><div class="num">{{ stats.rmse }}</div><div class="label">Test RMSE (kWh)</div></div>
+      <div class="stat-card"><div class="num">{{ stats.r2 }}</div><div class="label">Test R&sup2;</div></div>
+      <div class="stat-card"><div class="num">{{ stats.model_name }}</div><div class="label">Deployed model</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="eyebrow">Load patterns</div>
+    <h2>When and how the plant draws power</h2>
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="panel rivets chart-panel"><img class="chart-img" src="data:image/png;base64,{{ charts_img.energy_by_hour }}" alt="Energy load by hour of day"></div>
+      <div class="panel rivets chart-panel"><img class="chart-img" src="data:image/png;base64,{{ charts_img.energy_by_loadtype }}" alt="Usage distribution by load type"></div>
+      <div class="panel rivets chart-panel"><img class="chart-img" src="data:image/png;base64,{{ charts_img.energy_by_weekday }}" alt="Average load by day of week"></div>
+      <div class="panel rivets chart-panel"><img class="chart-img" src="data:image/png;base64,{{ charts_img.energy_by_month }}" alt="Monthly load trend"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="eyebrow">Signal structure</div>
+    <h2>Correlation &amp; emissions</h2>
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="panel rivets chart-panel"><img class="chart-img" src="data:image/png;base64,{{ charts_img.correlation_heatmap }}" alt="Feature correlation matrix"></div>
+      <div class="panel rivets chart-panel"><img class="chart-img" src="data:image/png;base64,{{ charts_img.co2_vs_usage }}" alt="CO2 emissions vs energy usage"></div>
+    </div>
+  </section>
+
+  {% if model_chart_img %}
+  <section class="section" id="models">
+    <div class="eyebrow">Model selection</div>
+    <h2>Four regressors, one winner</h2>
+    <p>Linear Regression, Ridge (L2-regularized), Lasso (L1-regularized), and
+    Random Forest &mdash; scored with identical 5-fold cross-validation on the
+    identical training split. Random Forest's tree splits capture the sharp,
+    nonlinear jump between load types that a linear model, regularized or not,
+    structurally cannot.</p>
+    <div class="panel rivets chart-panel" style="margin-top:20px;"><img class="chart-img" src="data:image/png;base64,{{ model_chart_img }}" alt="Model comparison chart"></div>
+  </section>
+  {% endif %}
+
+  {% if pca_chart_img %}
+  <section class="section">
+    <div class="eyebrow">Week 3 &middot; dimensionality reduction</div>
+    <h2>How much can we compress?</h2>
+    <p>Full PCA across all {{ stats.n_features }} features. The dashed line marks
+    95% cumulative variance, reached at {{ stats.n95 }} components &mdash; but as the
+    notebook's report explains, the deployed model still uses all
+    {{ stats.n_features }} raw features because RMSE (not just R&sup2;) tells a
+    less forgiving story once you compress.</p>
+    <div class="panel rivets chart-panel" style="margin-top:20px;"><img class="chart-img" src="data:image/png;base64,{{ pca_chart_img }}" alt="PCA explained variance chart"></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
