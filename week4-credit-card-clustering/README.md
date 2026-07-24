@@ -1,5 +1,4 @@
-give me in readme.md form all 
-```markdown
+
 # Week 4 — Customer Segmentation with Clustering (Credit Card Data)
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
