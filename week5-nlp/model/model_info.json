@@ -1,0 +1,9 @@
+{
+  "best_model": "Logistic Regression (Balanced)",
+  "metrics": {
+    "accuracy": 0.9526916802610114,
+    "precision": 0.9522383477983165,
+    "recall": 0.9526916802610114,
+    "f1": 0.9524582119139238
+  }
+}
