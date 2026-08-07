@@ -1,0 +1,72 @@
+{
+  "best_approach": "DistilBERT fine-tuned",
+  "family": "transfer (fine-tuned)",
+  "test_metrics": {
+    "accuracy": 0.9833,
+    "macro_f1": 0.983,
+    "macro_precision": 0.9834,
+    "macro_recall": 0.9828,
+    "weighted_f1": 0.9833
+  },
+  "labels": {
+    "0": "business",
+    "1": "entertainment",
+    "2": "politics",
+    "3": "sport",
+    "4": "tech"
+  },
+  "split": {
+    "train": 1464,
+    "validation": 209,
+    "test": 419
+  },
+  "transformer": {
+    "name": "distilbert-base-uncased",
+    "max_len": 256,
+    "epochs": 2,
+    "batch_size": 16,
+    "learning_rate": 3e-05
+  },
+  "seed": 42,
+  "artefacts": [
+    "model\\best_transformer"
+  ],
+  "leaderboard": [
+    {
+      "model": "DistilBERT fine-tuned",
+      "family": "transfer (fine-tuned)",
+      "accuracy": 0.9833,
+      "macro_f1": 0.983,
+      "macro_precision": 0.9834,
+      "macro_recall": 0.9828,
+      "weighted_f1": 0.9833
+    },
+    {
+      "model": "DistilBERT features + LR",
+      "family": "transfer (frozen)",
+      "accuracy": 0.9666,
+      "macro_f1": 0.9653,
+      "macro_precision": 0.965,
+      "macro_recall": 0.9661,
+      "weighted_f1": 0.9666
+    },
+    {
+      "model": "TF-IDF + Logistic Regression",
+      "family": "classical",
+      "accuracy": 0.9642,
+      "macro_f1": 0.9629,
+      "macro_precision": 0.9629,
+      "macro_recall": 0.9631,
+      "weighted_f1": 0.9643
+    },
+    {
+      "model": "TF-IDF + XGBoost",
+      "family": "classical",
+      "accuracy": 0.9379,
+      "macro_f1": 0.9367,
+      "macro_precision": 0.936,
+      "macro_recall": 0.9376,
+      "weighted_f1": 0.9381
+    }
+  ]
+}
